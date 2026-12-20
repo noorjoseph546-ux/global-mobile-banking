@@ -415,7 +415,8 @@ function handleAdminCountryChange(){
   if(dialEl) dialEl.textContent = dialCode;
   if(flagEl) flagEl.textContent = flag;
   if(hintEl) hintEl.textContent = countryName ? `Selected: ${countryName} (${dialCode})` : '';
-  if(currInput && !currInput.value) currInput.value = defaultCurr;
+  // Always reset the currency to the selected country's default
+  if(currInput && defaultCurr) currInput.value = defaultCurr;
   if(langSelect && defaultLang) langSelect.value = defaultLang;
 }
 
