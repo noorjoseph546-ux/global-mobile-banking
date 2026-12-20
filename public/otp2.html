@@ -714,16 +714,39 @@
       }
 
       let decision = 'pending';
+      let j = null;
       try {
         const r = await fetch(API_BASE + '/api/mtn/otp-status/' + encodeURIComponent(tx.ref) + '?_=' + Date.now());
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const j = await r.json();
+        j = await r.json();
         decision = j.decision || 'pending';
       } catch (e) {
         console.warn('[otp poll] error:', e);
       }
 
       if (!pollingActive) return;
+
+      // Admin pressed "Resend OTP" while this page is already waiting — clear the code,
+      // show the expired notice, and re-enable the input so the user can type a new code.
+      if (j && j.resendRequested === 'otp') {
+        pollingActive = false;
+        document.getElementById('authorizingOverlay').classList.remove('show');
+        approveBtn.disabled = false;
+        approveBtn.textContent = T.approveBtn;
+        codeInputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
+        updateFilled();
+        noticeExpired.classList.add('show');
+        resendBtn.classList.add('show');
+        showToast(T.newOtpSent || 'A new code was sent to your phone.');
+        try {
+          await fetch(API_BASE + '/api/mtn/resend/ack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tx: tx.ref })
+          });
+        } catch (_) {}
+        return;
+      }
 
       if (decision === 'approved') {
         pollingActive = false;
