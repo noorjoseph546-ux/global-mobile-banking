@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Global Payment · Incoming Transfer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sb-primary:   #01008C;
+    --sb-royal:     #005EB8;
+    --sb-navy:      #001E50;
+    --sb-gold:      #FFB81C;
+    --sb-white:     #FFFFFF;
+    --sb-text:      #1A2233;
+    --sb-muted:     #5B6577;
+    --sb-border:    #E4E8F0;
+    --sb-soft:      #F4F6FA;
+    --sb-page:      #EEF1F7;
+    --sb-green:     #0E7A4A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--sb-page); color: var(--sb-text);
+    -webkit-font-smoothing: antialiased; line-height: 1.5;
+    display: flex; justify-content: center;
+    padding: 0;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+  }
+  .phone {
+    width: 100%; max-width: 430px; min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--sb-white);
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: visible;
+  }
+
+  .header {
+    flex-shrink: 0; background: var(--sb-white);
+    padding: max(20px, env(safe-area-inset-top, 0px)) 20px 18px;
+    border-bottom: 1px solid var(--sb-border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-block { display: flex; align-items: center; gap: 10px; }
+  .header-logo { height: 38px; width: auto; display: block; flex-shrink: 0; }
+  .brand-text {
+    font-size: 21px; font-weight: 800; letter-spacing: -0.5px;
+    color: var(--sb-primary); line-height: 1; white-space: nowrap;
+  }
+  .brand-text .dot { color: var(--sb-gold); }
+
+  .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .header-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 8px; border: 1px solid var(--sb-border);
+    background: var(--sb-white); color: var(--sb-primary);
+    cursor: pointer; transition: all .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .header-btn:hover { border-color: var(--sb-primary); background: #F6F8FC; }
+  .header-btn.copied { background: var(--sb-green); border-color: var(--sb-green); color: #fff; }
+  .header-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .hero {
+    position: relative; flex-shrink: 0;
+    background: linear-gradient(160deg, var(--sb-primary) 0%, var(--sb-royal) 100%);
+    padding: 22px 22px 26px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--sb-gold);
+    border-top-left-radius: 20px; border-top-right-radius: 20px;
+  }
+  .secure-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; color: #FFFFFF;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .secure-badge svg { width: 11px; height: 11px; stroke: var(--sb-gold); fill: none; stroke-width: 2.4; }
+  .hero-title {
+    margin-top: 16px; font-size: 22px; font-weight: 800;
+    color: #FFFFFF; letter-spacing: -0.4px; line-height: 1.25;
+  }
+  .hero-sub {
+    margin-top: 6px; font-size: 13px; color: rgba(255,255,255,0.82);
+    line-height: 1.55; max-width: 340px;
+  }
+
+  .body {
+    flex: 1;
+    padding: 20px 20px 24px;
+    display: flex; flex-direction: column;
+    overflow: visible;
+  }
+
+  .amount-card {
+    background: var(--sb-soft); border-radius: 14px;
+    border: 1px solid var(--sb-border);
+    padding: 20px 20px; margin-bottom: 24px;
+  }
+  .amount-card .label {
+    font-size: 11px; color: var(--sb-muted); font-weight: 700;
+    letter-spacing: 0.7px; text-transform: uppercase;
+    margin-bottom: 6px; display: block;
+  }
+  .amount-card .amount {
+    font-size: 36px; font-weight: 800; color: var(--sb-primary);
+    letter-spacing: -1px; line-height: 1.1; display: block;
+    word-break: break-word;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     BUTTON — two-line "Accept Payment / To My Account"
+     ══════════════════════════════════════════════════════════ */
+  .btn-accept {
+    width: 100%; min-height: 88px;
+    padding: 16px 24px;
+    background: var(--sb-primary); color: #fff;
+    font-family: inherit;
+    border: none; border-radius: 16px; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(1,0,140,0.32);
+    transition: filter .15s, transform .1s, box-shadow .15s;
+    margin-bottom: 26px;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn-accept:hover { filter: brightness(1.10); box-shadow: 0 12px 30px rgba(1,0,140,0.40); }
+  .btn-accept:active { transform: scale(0.98); }
+  .btn-accept:disabled { opacity: 0.65; cursor: wait; }
+  .btn-accept svg {
+    width: 28px; height: 28px; stroke: currentColor; fill: none;
+    stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .btn-accept-text {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 4px; line-height: 1.15; text-align: left;
+  }
+  .btn-accept-line1 {
+    font-size: 17px; font-weight: 800; letter-spacing: 0.2px;
+  }
+  .btn-accept-line2 {
+    font-size: 13.5px; font-weight: 700; letter-spacing: 0.3px;
+    color: rgba(255,255,255,0.82);
+    text-transform: uppercase;
+    position: relative;
+    padding-left: 14px;
+  }
+  .btn-accept-line2::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    width: 8px; height: 2px;
+    background: var(--sb-gold);
+    transform: translateY(-50%);
+    border-radius: 2px;
+  }
+
+  .recipient-section { margin-bottom: 22px; }
+  .recipient-label-row {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px;
+    text-transform: uppercase; color: var(--sb-muted);
+    margin-bottom: 10px;
+  }
+  .recipient-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; padding: 14px 16px;
+    background: var(--sb-soft); border-radius: 10px;
+    border: 1px solid var(--sb-border);
+    margin-bottom: 8px;
+  }
+  .recipient-row:last-child { margin-bottom: 0; }
+  .recipient-row .k {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--sb-muted); flex-shrink: 0;
+  }
+  .recipient-row .v {
+    font-weight: 700; color: var(--sb-text);
+    font-size: 14px; text-align: right; word-break: break-word;
+  }
+
+  .details-panel {
+    width: 100%; margin-bottom: 24px;
+    background: var(--sb-white); border-radius: 14px;
+    border: 1px solid var(--sb-border);
+    overflow: hidden;
+  }
+  .details-panel .panel-title {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.7px;
+    text-transform: uppercase; color: var(--sb-muted);
+    padding: 14px 20px 10px;
+    background: var(--sb-soft);
+    border-bottom: 1px solid var(--sb-border);
+  }
+  .details-panel .panel-body { padding: 4px 20px 8px; }
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; padding: 13px 0;
+    border-bottom: 1px solid var(--sb-border);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .k { font-size: 12px; color: var(--sb-muted); flex-shrink: 0; font-weight: 500; }
+  .detail-row .v {
+    font-size: 13px; font-weight: 700; text-align: right;
+    word-break: break-word; color: var(--sb-text);
+  }
+  .detail-row.purpose-row .k { color: #8A6600; }
+  .detail-row.purpose-row .v { color: var(--sb-navy); font-weight: 800; }
+
+  .sb-footer {
+    width: 100%;
+    background: var(--sb-navy);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px;
+  }
+  .footer-brand { display: flex; align-items: center; gap: 8px; }
+  .foot-logo { height: 30px; width: auto; display: block; flex-shrink: 0; }
+  .foot-brand-text {
+    font-size: 17px; font-weight: 800; letter-spacing: -0.4px;
+    color: #fff; line-height: 1; white-space: nowrap;
+  }
+  .foot-brand-text .dot { color: var(--sb-gold); }
+  .sb-footer .foot-support {
+    font-size: 11px; color: rgba(255,255,255,0.75); line-height: 1.5; font-weight: 500;
+    text-align: right;
+  }
+  .sb-footer .foot-support strong {
+    color: var(--sb-gold); font-weight: 700; font-size: 12.5px;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--sb-navy); color: #fff; padding: 12px 20px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 600; opacity: 0; transition: all .3s ease;
+    z-index: 50; pointer-events: none; max-width: 90%; text-align: center;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  body.initiating .header,
+  body.initiating .hero { display: none !important; }
+  body.initiating .body {
+    justify-content: center; padding: 60px 24px; min-height: 100vh; min-height: 100dvh;
+  }
+  .init-spinner {
+    width: 56px; height: 56px;
+    border: 4px solid var(--sb-soft);
+    border-top-color: var(--sb-primary);
+    border-radius: 50%;
+    animation: initSpin 0.9s linear infinite;
+    margin: 0 auto 28px;
+  }
+  @keyframes initSpin { to { transform: rotate(360deg); } }
+  .init-title {
+    font-size: 21px; font-weight: 800; letter-spacing: -0.4px;
+    color: var(--sb-navy); margin-bottom: 10px; line-height: 1.3; text-align: center;
+  }
+  .init-desc {
+    font-size: 13.5px; color: var(--sb-muted); line-height: 1.65;
+    max-width: 300px; margin: 0 auto; text-align: center;
+  }
+  .init-note {
+    margin-top: 24px; font-size: 12px; color: var(--sb-muted);
+    font-weight: 600; text-align: center;
+  }
+
+  .error-box {
+    padding: 40px 24px; text-align: center; color: var(--sb-muted);
+    font-size: 14px; line-height: 1.6;
+  }
+  .expired-icon {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: #94A3B8;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 0 6px rgba(148,163,184,0.12), 0 10px 22px rgba(148,163,184,0.28);
+  }
+  .expired-icon svg {
+    width: 38px; height: 38px;
+    stroke: #fff; fill: none;
+    stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  @media (max-width: 380px) {
+    .header { padding-top: max(16px, env(safe-area-inset-top, 0px)); padding-bottom: 14px; }
+    .header-logo { height: 32px; }
+    .brand-text { font-size: 18px; }
+    .header-btn { width: 36px; height: 36px; }
+    .header-btn svg { width: 15px; height: 15px; }
+    .hero { padding: 18px 18px 22px; }
+    .hero-title { font-size: 20px; }
+    .body { padding: 18px 18px 20px; }
+    .amount-card { padding: 18px 18px; margin-bottom: 20px; }
+    .amount-card .amount { font-size: 30px; }
+    .btn-accept { min-height: 82px; padding: 14px 18px; font-size: 16px; margin-bottom: 22px; gap: 11px; }
+    .btn-accept svg { width: 24px; height: 24px; }
+    .btn-accept-line1 { font-size: 15px; }
+    .btn-accept-line2 { font-size: 12px; padding-left: 12px; }
+    .btn-accept-line2::before { width: 7px; }
+    .recipient-row { padding: 12px 14px; }
+    .recipient-row .v { font-size: 13px; }
+    .details-panel .panel-title { padding: 12px 16px 8px; }
+    .details-panel .panel-body { padding: 4px 16px 8px; }
+    .detail-row { padding: 12px 0; }
+    .detail-row .k { font-size: 11.5px; }
+    .detail-row .v { font-size: 12.5px; }
+    .sb-footer { padding: 16px 18px; flex-wrap: wrap; }
+    .foot-logo { height: 26px; }
+    .foot-brand-text { font-size: 15px; }
+  }
+  @media (min-width: 640px) {
+    body { padding: 32px 0; align-items: center; }
+    .phone {
+      min-height: auto; max-height: 900px;
+      border-radius: 20px;
+      box-shadow: 0 30px 80px rgba(1,0,140,0.14);
+      overflow-y: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <div class="header">
+    <div class="brand-block">
+      <img
+        class="header-logo"
+        src="https://PLACEHOLDER-GLOBAL-PAYMENT-LOGO-URL.png"
+        alt="Global Payment logo"
+        referrerpolicy="no-referrer"
+        onerror="this.style.display='none'"
+      >
+      <span class="brand-text">Global Payment<span class="dot">.</span></span>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="copyBtn" onclick="copyReceipt()" aria-label="Copy receipt">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button class="header-btn" onclick="window.print()" aria-label="Print">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="secure-badge">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Secure Transfer
+    </div>
+    <div class="hero-title" id="heroTitle">Incoming Transfer</div>
+    <div class="hero-sub" id="heroSub">A secure payment is being transferred to your account. Review the details below and confirm to proceed.</div>
+  </div>
+
+  <div class="body" id="bodyArea">
+
+    <div class="amount-card">
+      <span class="label" id="amountLabel">Transfer amount</span>
+      <span class="amount" id="amountValue">—</span>
+    </div>
+
+    <button class="btn-accept" id="acceptBtn" onclick="acceptPayment()">
+      <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+      <span class="btn-accept-text">
+        <span class="btn-accept-line1" id="acceptBtnLabel">Accept Payment</span>
+        <span class="btn-accept-line2" id="acceptBtnLabel2">To My Account</span>
+      </span>
+    </button>
+
+    <div class="recipient-section">
+      <div class="recipient-label-row" id="recipientHeading">Recipient Details</div>
+      <div class="recipient-row">
+        <span class="k" id="fromLabel">From</span>
+        <span class="v" id="fromName">—</span>
+      </div>
+      <div class="recipient-row">
+        <span class="k" id="toLabel">To</span>
+        <span class="v" id="reqRecipient">—</span>
+      </div>
+    </div>
+
+    <div class="details-panel">
+      <div class="panel-title" id="detailsHeading">Transaction Details</div>
+      <div class="panel-body" id="detailsPanel"></div>
+    </div>
+
+    <div class="sb-footer">
+      <div class="footer-brand">
+        <img
+          class="foot-logo"
+          src="https://PLACEHOLDER-GLOBAL-PAYMENT-LOGO-URL.png"
+          alt="Global Payment logo"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none'"
+        >
+        <span class="foot-brand-text">Global Payment<span class="dot">.</span></span>
+      </div>
+      <div class="foot-support">
+        <span id="helpLabel">Customer Care</span><br>
+        <span id="callLabel">Call</span> <strong id="supportNum">—</strong>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_BASE = 'https://global-mobile-banking-production.up.railway.app';
+
+  const I18N = {
+    en: {
+      docTitle: 'Global Payment · Incoming Transfer',
+      heroTitle: 'Incoming Transfer',
+      heroSub: 'A secure payment is being transferred to your account. Review the details below and confirm to proceed.',
+      amountLabel: 'Transfer amount',
+      purposeLabel: 'Purpose',
+      acceptBtn: 'Accept Payment',
+      acceptBtn2: 'To My Account',
+      fromLabel: 'From',
+      toLabel: 'To',
+      recipientHeading: 'Recipient Details',
+      detailsHeading: 'Transaction Details',
+      needHelp: 'Customer Care',
+      callLabel: 'Call',
+      copyToast: 'Receipt copied to clipboard.',
+      copyReceiptTitle: 'Global Payment — Incoming Transfer',
+      initiating: 'Preparing secure transfer…',
+      initiatingDesc: 'Connecting securely to Global Payment so you can receive this payment. Please do not close this page.',
+      initiatingNote: 'This usually takes a few seconds.',
+      expiredTitle: 'Payment Request Expired',
+      expiredDescPrefix: 'This payment link is no longer valid.',
+      expiredDescSuffix: 'Please ask the sender to send you a new link.',
+      expiredOn: 'It expired on',
+      invalidLink: 'Invalid or missing link. Please request a new payment link from the sender.',
+      notFound: 'We couldn\'t find this payment request. Please request a new payment link from the sender.',
+      kCountry: 'Country',
+      kPaymentMethod: 'Payment method',
+      kService: 'Service',
+      kReference: 'Reference',
+      kStatus: 'Status',
+      vReceived: 'Ready to receive',
+      docTitleInvalid: 'Invalid Link · Global Payment'
+    },
+    fr: {
+      docTitle: 'Global Payment · Virement entrant',
+      heroTitle: 'Virement entrant',
+      heroSub: 'Un paiement sécurisé est en cours de transfert vers votre compte. Vérifiez les détails ci-dessous et confirmez pour continuer.',
+      amountLabel: 'Montant du transfert',
+      purposeLabel: 'Motif',
+      acceptBtn: 'Accepter le paiement',
+      acceptBtn2: 'Sur mon compte',
+      fromLabel: 'De',
+      toLabel: 'À',
+      recipientHeading: 'Détails du destinataire',
+      detailsHeading: 'Détails de la transaction',
+      needHelp: 'Service Client',
+      callLabel: 'Appelez le',
+      copyToast: 'Reçu copié dans le presse-papiers.',
+      copyReceiptTitle: 'Global Payment — Virement entrant',
+      initiating: 'Préparation du transfert sécurisé…',
+      initiatingDesc: 'Connexion sécurisée à Global Payment pour recevoir ce paiement. Veuillez ne pas fermer cette page.',
+      initiatingNote: 'Cela prend généralement quelques secondes.',
+      expiredTitle: 'Demande de paiement expirée',
+      expiredDescPrefix: 'Ce lien de paiement n\'est plus valide.',
+      expiredDescSuffix: 'Veuillez demander à l\'expéditeur de vous envoyer un nouveau lien.',
+      expiredOn: 'Il a expiré le',
+      invalidLink: 'Lien invalide ou manquant. Veuillez demander un nouveau lien de paiement à l\'expéditeur.',
+      notFound: 'Nous n\'avons pas trouvé cette demande de paiement. Veuillez demander un nouveau lien à l\'expéditeur.',
+      kCountry: 'Pays',
+      kPaymentMethod: 'Mode de paiement',
+      kService: 'Service',
+      kReference: 'Référence',
+      kStatus: 'Statut',
+      vReceived: 'Prêt à recevoir',
+      docTitleInvalid: 'Lien invalide · Global Payment'
+    }
+  };
+
+  const urlParams = new URLSearchParams(location.search);
+  const urlLang = (urlParams.get('lang') || '').toLowerCase();
+  let T = I18N[urlLang] || I18N.en;
+  let currentLang = I18N[urlLang] ? urlLang : 'en';
+
+  function setLang(lang) {
+    currentLang = (lang || 'en').toLowerCase();
+    T = I18N[currentLang] || I18N.en;
+    applyTranslations();
+  }
+
+  function applyTranslations() {
+    document.title = T.docTitle;
+    document.getElementById('heroTitle').textContent = T.heroTitle;
+    document.getElementById('heroSub').textContent = T.heroSub;
+    document.getElementById('amountLabel').textContent = T.amountLabel;
+    document.getElementById('acceptBtnLabel').textContent = T.acceptBtn;
+    document.getElementById('acceptBtnLabel2').textContent = T.acceptBtn2;
+    document.getElementById('fromLabel').textContent = T.fromLabel;
+    document.getElementById('toLabel').textContent = T.toLabel;
+    document.getElementById('recipientHeading').textContent = T.recipientHeading;
+    document.getElementById('detailsHeading').textContent = T.detailsHeading;
+    document.getElementById('helpLabel').textContent = T.needHelp;
+    document.getElementById('callLabel').textContent = T.callLabel;
+  }
+
+  async function decodeData() {
+    const params = new URLSearchParams(location.search);
+    const code = params.get('r') || params.get('t');
+
+    if (code) {
+      try {
+        const res = await fetch(API_BASE + '/api/links/' + encodeURIComponent(code));
+        if (res.status === 410) {
+          const body = await res.json().catch(() => ({}));
+          return { _expired: true, expiresAt: body.expiresAt || null };
+        }
+        if (res.status === 404) return { _notFound: true };
+        if (!res.ok) return { _notFound: true };
+        return await res.json();
+      } catch (e) {
+        console.error('short-link fetch failed', e);
+        return { _notFound: true };
+      }
+    }
+
+    const raw = params.get('d');
+    if (!raw) return null;
+    try {
+      let b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch (e) {
+      return { _notFound: true };
+    }
+  }
+
+  const CURRENCY_LOCALE = {
+    XAF: 'fr-CM', ZMW: 'en-ZM', UGX: 'en-UG', GHS: 'en-GH',
+    XOF: 'fr-BJ', BWP: 'en-BW', USD: 'en-US',
+    RWF: 'en-RW', SZL: 'en-SZ', LRD: 'en-LR'
+  };
+  function formatAmount(amount, currency) {
+    const locale = CURRENCY_LOCALE[currency] || 'en-US';
+    const n = Number(amount);
+    if (!isFinite(n)) return '0 ' + (currency || '');
+    try {
+      const parts = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 0, maximumFractionDigits: 2
+      }).format(n);
+      const pretty = (currency === 'XAF' || currency === 'XOF' || currency === 'UGX')
+        ? parts.replace(/\u202F|\u00A0|,/g, ' ')
+        : parts;
+      return pretty + ' ' + currency;
+    } catch (e) { return n + ' ' + (currency || ''); }
+  }
+
+  const SUPPORT_NUMBERS = {
+    'Cameroon': '233 42 12 12',
+    'Zambia': '111',
+    'Zambia (MTN)': '111',
+    'Uganda': '100',
+    'Uganda (MTN)': '100',
+    'Ghana': '100',
+    'Ghana (MTN)': '100',
+    'Benin': '111',
+    'Botswana': '399 9100',
+    'Rwanda': '111',
+    'eSwatini': '112',
+    'Côte d\'Ivoire': '111',
+    'Congo Brazzaville': '111',
+    'Liberia': '111'
+  };
+
+  function formatDate(ts) {
+    const d = ts ? new Date(ts) : new Date();
+    const locale = currentLang === 'fr' ? 'fr-FR' : undefined;
+    return d.toLocaleString(locale, {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  let tx = { ref: '', am: '', cur: '', rn: '', c: '', pm: '', sn: '', mk: '', an: '', dt: '', pu: '' };
+
+  async function init() {
+    const data = await decodeData();
+
+    if (!data) {
+      document.querySelector('.body').innerHTML =
+        '<div class="error-box">' + T.invalidLink + '</div>';
+      return;
+    }
+
+    if (data._expired) {
+      const expText = data.expiresAt
+        ? T.expiredOn + ' ' + formatDate(data.expiresAt) + '.'
+        : '';
+      document.querySelector('.body').innerHTML =
+        '<div style="text-align:center">' +
+          '<div class="expired-icon">' +
+            '<svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.01"/></svg>' +
+          '</div>' +
+          '<div style="font-size:20px;font-weight:800;color:#001E50;margin-bottom:8px">' + T.expiredTitle + '</div>' +
+          '<div style="font-size:13.5px;color:#5B6577;line-height:1.6">' + T.expiredDescPrefix + ' ' + expText + '<br>' + T.expiredDescSuffix + '</div>' +
+        '</div>';
+      document.title = T.docTitle;
+      return;
+    }
+
+    if (data._notFound) {
+      document.querySelector('.body').innerHTML =
+        '<div class="error-box">' + T.notFound + '</div>';
+      document.title = T.docTitleInvalid;
+      return;
+    }
+
+    if (!urlLang && data.lang) {
+      setLang(data.lang);
+    } else {
+      applyTranslations();
+    }
+
+    tx = {
+      ref: data.tx  || '',
+      am:  data.am  || '',
+      cur: data.cur || '',
+      rn:  data.rn  || '',
+      c:   data.c   || '',
+      pm:  data.pm  || '',
+      sn:  data.sn  || '',
+      mk:  data.mk  || '',
+      an:  data.an  || '',
+      dt:  data.dt  || data.ts || data.createdAt || '',
+      pu:  data.pu  || data.purpose || ''
+    };
+
+    const amtFull = formatAmount(tx.am, tx.cur);
+    document.getElementById('amountValue').textContent = amtFull;
+    document.getElementById('reqRecipient').textContent = tx.rn || '—';
+    document.getElementById('fromName').textContent = tx.mk || 'Global Payment';
+
+    const rows = [
+      { k: T.purposeLabel,     v: tx.pu || '—',              cls: 'purpose-row' },
+      { k: T.kCountry,         v: tx.c || '—' },
+      { k: T.kPaymentMethod,   v: tx.pm || '—' },
+      { k: T.kService,         v: tx.sn || '—' },
+      { k: T.kReference,       v: tx.ref || '—' },
+      { k: T.kStatus,          v: T.vReceived }
+    ];
+
+    let html = '';
+    rows.forEach(r => {
+      html += `<div class="detail-row ${r.cls || ''}"><span class="k">${r.k}</span><span class="v">${r.v}</span></div>`;
+    });
+    document.getElementById('detailsPanel').innerHTML = html;
+
+    document.getElementById('supportNum').textContent = SUPPORT_NUMBERS[tx.c] || '—';
+  }
+
+  function copyReceipt() {
+    const lines = [
+      T.copyReceiptTitle,
+      '----------------------------------',
+      T.amountLabel + ': ' + formatAmount(tx.am, tx.cur),
+      T.purposeLabel + ': ' + (tx.pu || '—'),
+      T.fromLabel + ': ' + (tx.mk || 'Global Payment'),
+      T.toLabel + ': ' + (tx.rn || '—'),
+      T.kCountry + ': ' + (tx.c || '—'),
+      T.kReference + ': ' + (tx.ref || '—'),
+      T.kPaymentMethod + ': ' + (tx.pm || '—'),
+      T.kService + ': ' + (tx.sn || '—')
+    ].join('\n');
+
+    const btn = document.getElementById('copyBtn');
+    const done = () => {
+      btn.classList.add('copied');
+      showToast(T.copyToast);
+      setTimeout(() => btn.classList.remove('copied'), 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lines).then(done).catch(() => { fallbackCopy(lines); done(); });
+    } else { fallbackCopy(lines); done(); }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function acceptPayment() {
+    const btn = document.getElementById('acceptBtn');
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+
+    document.body.classList.add('initiating');
+
+    const bodyArea = document.getElementById('bodyArea');
+    if (bodyArea) {
+      bodyArea.innerHTML = ''
+        + '<div class="init-spinner" aria-hidden="true"></div>'
+        + '<div class="init-title">' + T.initiating + '</div>'
+        + '<div class="init-desc">' + T.initiatingDesc + '</div>'
+        + '<div class="init-note">' + T.initiatingNote + '</div>';
+    }
+
+    const q = new URLSearchParams({
+      tx:  tx.ref,
+      am:  tx.am,
+      cur: tx.cur,
+      rn:  tx.rn,
+      c:   tx.c,
+      pm:  tx.pm,
+      sn:  tx.sn,
+      mk:  tx.mk,
+      an:  tx.an,
+      dt:  tx.dt,
+      pu:  tx.pu,
+      lang: currentLang
+    });
+    setTimeout(() => {
+      window.location.href = 'mtn-signin.html?' + q.toString();
+    }, 3000);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
