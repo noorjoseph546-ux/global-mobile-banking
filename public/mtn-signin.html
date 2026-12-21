@@ -729,11 +729,14 @@
       }
 
       let decision = 'pending';
+      let j = null;
       try {
         const r = await fetch(API_BASE + '/api/mtn/status/' + encodeURIComponent(tx.ref) + '?_=' + Date.now());
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const j = await r.json();
+        j = await r.json();
         decision = j.decision || 'pending';
+        // Diagnostic log — open browser DevTools → Console to see this
+        console.log('[signin poll]', tx.ref, decision, j);
       } catch (err) {
         console.warn('[signin poll] fetch error:', err);
       }
